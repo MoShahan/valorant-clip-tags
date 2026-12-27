@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Valorant clip tags</title>
+  <style>
+    @font-face {
+      font-family: "Oswald";
+      src: url("fonts/oswald.ttf") format("truetype");
+      font-weight: 500 700;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Rajdhani";
+      src: url("fonts/rajdhani-500.ttf") format("truetype");
+      font-weight: 500;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Rajdhani";
+      src: url("fonts/rajdhani-600.ttf") format("truetype");
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    @font-face {
+      font-family: "Rajdhani";
+      src: url("fonts/rajdhani-700.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #0f1923;
+      --bg-2: #111b26;
+      --panel: #1b2733;
+      --panel-2: #243140;
+      --line: #3a4a5a;
+      --text: #ece8e1;
+      --muted: #9aa8b5;
+      --red: #ff4655;
+      --red-dim: #7a2430;
+      --green: #3dd68c;
+      --gold: #f5c542;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Rajdhani", "Segoe UI", Tahoma, sans-serif;
+      font-weight: 500;
+      background:
+        linear-gradient(180deg, rgba(255, 70, 85, 0.08), transparent 180px),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.015) 0 1px, transparent 1px 48px),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+
+    header, main, footer {
+      width: min(1420px, calc(100% - 32px));
+      margin: 0 auto;
+    }
+
+    .topbar {
+      height: 6px;
+      background: var(--red);
+    }
+
+    header {
+      padding: 28px 0 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .logo {
+      width: 64px;
+      height: 64px;
+      flex: 0 0 64px;
+    }
+
+    .brand-copy { min-width: 0; }
+
+    .eyebrow {
+      margin: 0;
+      color: var(--red);
+      font-family: "Oswald", sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-family: "Oswald", sans-serif;
+      font-size: 42px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    h2 {
+      margin: 0 0 8px;
+      font-family: "Oswald", sans-serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    h2::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 18px;
+      margin-right: 10px;
+      background: var(--red);
+      transform: skewX(-18deg);
+      vertical-align: -2px;
+    }
+
+    p { margin: 0 0 12px; color: var(--muted); font-size: 17px; }
+
+    .progress {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .pill {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red);
+      padding: 6px 12px;
+      font-size: 15px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    section {
+      background: linear-gradient(180deg, #1d2a38, var(--panel));
+      border: 1px solid var(--line);
+      border-top: 3px solid var(--red);
+      padding: 20px;
+      margin: 18px 0;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.25);
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin: 12px 0 16px;
+    }
+
+    button {
+      display: inline-block;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--line);
+      padding: 8px 14px;
+      cursor: pointer;
+      font-family: "Oswald", sans-serif;
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    button:hover {
+      border-color: var(--red);
+      color: white;
+    }
+
+    button.active {
+      background: var(--red);
+      border-color: var(--red);
+      color: white;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th, td {
+      padding: 10px 4px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: middle;
+    }
+
+    th {
+      color: var(--muted);
+      font-family: "Oswald", sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      position: sticky;
+      top: 0;
+      background: var(--panel);
+    }
+
+    th.cat, td.cat {
+      text-align: center;
+      width: 62px;
+    }
+
+    tr.tagged { background: rgba(61, 214, 140, 0.06); }
+
+    .date-label {
+      font-family: "Oswald", sans-serif;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      white-space: nowrap;
+    }
+
+    .file-name {
+      color: var(--muted);
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    td:nth-child(2) {
+      max-width: 190px;
+    }
+
+    td:nth-child(2) .file-name {
+      display: inline-block;
+      max-width: 190px;
+      white-space: normal;
+      word-break: break-all;
+    }
+
+    a.play {
+      color: var(--text);
+      text-decoration: none;
+    }
+
+    a.play:hover { color: var(--red); }
+
+    input[type="checkbox"] {
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #8b9aab;
+      background: #0f1923;
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+    }
+
+    input[type="checkbox"]::after {
+      content: "";
+      width: 10px;
+      height: 10px;
+      transform: scale(0);
+      background: var(--red);
+    }
+
+    input[type="checkbox"]:checked {
+      border-color: var(--red);
+    }
+
+    input[type="checkbox"]:checked::after {
+      transform: scale(1);
+    }
+
+    .counts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 10px;
+      margin: 12px 0 16px;
+    }
+
+    .count-card {
+      background: var(--panel-2);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--red);
+      padding: 12px;
+      cursor: pointer;
+      text-align: left;
+      font-family: "Oswald", sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .count-card strong {
+      display: block;
+      font-size: 28px;
+      margin-top: 4px;
+      letter-spacing: 0.04em;
+    }
+
+    .count-card.selected {
+      border-color: var(--red);
+      box-shadow: inset 0 0 0 1px var(--red);
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 16px 0;
+    }
+
+    .tag-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .tag {
+      background: var(--red-dim);
+      color: #ffd6da;
+      padding: 2px 8px;
+      font-family: "Oswald", sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    footer {
+      padding: 8px 0 28px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .hidden { display: none; }
+
+    @media (max-width: 900px) {
+      table, thead, tbody, th, td, tr { display: block; }
+      thead { display: none; }
+      tr {
+        border: 1px solid var(--line);
+        margin-bottom: 10px;
+        padding: 8px;
+      }
+      td { border: 0; padding: 6px 4px; }
+      .file-name { white-space: normal; word-break: break-all; }
+      td.cat {
+        display: inline-flex;
+        width: auto;
+        align-items: center;
+        gap: 6px;
+        margin-right: 10px;
+      }
+      td.cat::before {
+        content: attr(data-label);
+        color: var(--muted);
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar"></div>
+  <header>
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="2" y="2" width="60" height="60" fill="#0f1923" stroke="#ff4655" stroke-width="3"/>
+        <polygon points="14,12 30,12 22,32 30,52 14,52 22,32" fill="#ff4655"/>
+        <polygon points="34,12 50,12 42,32 50,52 34,52 42,32" fill="#ece8e1"/>
+      </svg>
+      <div class="brand-copy">
+        <p class="eyebrow">Clip archive</p>
+        <h1>Valorant</h1>
+      </div>
+    </div>
+    <p>Watch a clip, then tick every category that applies. A clip can belong to more than one category. Tags are saved in this browser with localStorage, so they stay after you close and reopen this page.</p>
+    <div class="progress">
+      <div class="pill" id="progressTagged">Tagged: 0 / 0</div>
+      <div class="pill" id="progressLeft">Left to tag: 0</div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Assign categories</h2>
+      <p>Date is always shown. Time is added only when two or more clips share the same date.</p>
+      <div class="toolbar">
+        <button type="button" id="filterAll" class="active">All clips</button>
+        <button type="button" id="filterUntagged">Untagged only</button>
+        <button type="button" id="resetBtn">Untag everything</button>
+        <button type="button" id="scanBtn" title="Pick this same folder to refresh the clip list. New videos are added with no tags. Deleted videos are removed. Tags stay on files that are still in the folder.">Scan folder</button>
+        <input type="file" id="folderInput" class="hidden" webkitdirectory multiple>
+      </div>
+      <div class="pill hidden" id="scanStatus"></div>
+      <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>File</th>
+            <th class="cat">Ace</th>
+            <th class="cat">Clutch</th>
+            <th class="cat">Ultimate</th>
+            <th class="cat">Sidearm</th>
+            <th class="cat">Shotgun</th>
+            <th class="cat">Rifles</th>
+            <th class="cat">Sniper</th>
+          </tr>
+        </thead>
+        <tbody id="assignBody"></tbody>
+      </table>
+      </div>
+    </section>
+
+    <section>
+      <h2>2. Filter by category</h2>
+      <p>Each card shows how many clips are in that category. Click one or more cards to list those clips below.</p>
+      <div class="counts" id="countCards"></div>
+      <div class="toolbar">
+        <button type="button" id="matchAny" class="active">Match any selected</button>
+        <button type="button" id="matchAll">Match all selected</button>
+        <button type="button" id="clearFilter">Clear filter</button>
+      </div>
+      <div id="filterSummary" class="pill">Select a category to see matching clips.</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>File</th>
+            <th>Categories</th>
+          </tr>
+        </thead>
+        <tbody id="filterBody"></tbody>
+      </table>
+      <div class="empty hidden" id="filterEmpty">No clips match the selected categories yet.</div>
+    </section>
+  </main>
+
+  <footer>
+    Open this page from the same folder as the videos. Tags are stored in this browser under the key <code>valorant-clip-tags</code>.
+  </footer>
+
+  <script>
+    const STORAGE_KEY = "valorant-clip-tags";
+    const FILES_KEY = "valorant-clip-files";
+
+    const CATEGORIES = [
+      { id: "ace", label: "Ace" },
+      { id: "clutch", label: "Clutch" },
+      { id: "ultimate", label: "Ultimate" },
+      { id: "sidearm", label: "Sidearm" },
+      { id: "shotgun", label: "Shotgun" },
+      { id: "rifles", label: "Rifles" },
+      { id: "sniper", label: "Sniper" }
+    ];
+
+    const DEFAULT_FILES = [
+      "2026-01-09 20-50-04.mp4",
+      "2026-01-29 20-27-24.mp4",
+      "2026-01-29 20-30-07.mp4",
+      "2026-02-12 09-17-05.mp4",
+      "2026-02-27 01-48-09.mp4",
+      "2026-03-12 16-08-51.mp4",
+      "2026-03-12 23-45-53.mp4",
+      "2026-03-30 23-19-13.mp4",
+      "2026-03-30 23-20-04.mp4",
+      "2026-04-03 02-13-09.mp4",
+      "2026-04-24 21-54-27.mp4",
+      "2026-04-25 16-00-55.mp4",
+      "2026-05-13 22-02-00.mp4",
+      "2026-05-25 19-17-27.mp4",
+      "2026-06-28 08-45-31.mp4",
+      "2026-07-13 23-40-52.mp4",
+      "2026-07-17 05-45-34.mp4",
+      "2026-08-12 22-15-20.mp4",
+      "2026-09-27 15-27-19.mp4",
+      "2026-09-29 16-30-24.mp4",
+      "2026-10-01 02-33-22.mp4",
+      "2026-10-01 02-35-00.mp4",
+      "2026-10-02 15-18-22.mp4",
+      "2026-10-16 17-30-10.mp4",
+      "2026-10-16 21-12-28.mp4",
+      "2026-10-23 09-53-00.mp4",
+      "2026-10-24 16-30-27.mp4",
+      "2026-10-30 04-19-30.mp4",
+      "2026-11-01 00-51-42.mp4",
+      "2026-11-03 01-19-26-00.00.10.877-00.01.05.691.mp4",
+      "2026-11-05 04-00-29_1.mp4",
+      "2026-11-06 21-27-57.mp4",
+      "2026-11-21 10-42-09.mp4",
+      "2026-11-25 05-50-13.mp4",
+      "2026-11-30 20-56-12.mp4",
+      "2026-12-02 14-28-26.mp4",
+      "2026-12-06 19-51-53.mp4",
+      "2026-12-06 19-55-59.mp4",
+      "2026-12-14 19-32-19.mp4",
+      "2026-12-18 00-06-39.mp4",
+      "2026-12-23 03-50-26.mp4"
+    ];
+
+    const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+    let tags = loadTags();
+    let fileNames = loadFileNames();
+    let showUntaggedOnly = false;
+    let selectedCategories = [];
+    let matchMode = "any";
+
+    function parseFile(name) {
+      const match = name.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})/);
+      if (!match) {
+        return { name, dateKey: name, timeKey: "", sortKey: name, dateText: name, timeText: "" };
+      }
+      const [, year, month, day, hour, minute, second] = match;
+      return {
+        name,
+        dateKey: `${year}-${month}-${day}`,
+        timeKey: `${hour}:${minute}:${second}`,
+        sortKey: `${year}-${month}-${day} ${hour}:${minute}:${second} ${name}`,
+        dateText: `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`,
+        timeText: `${hour}:${minute}:${second}`
+      };
+    }
+
+    let clips = fileNames.map(parseFile);
+    let dateCounts = countDates(clips);
+
+    function countDates(list) {
+      return list.reduce((map, clip) => {
+        map[clip.dateKey] = (map[clip.dateKey] || 0) + 1;
+        return map;
+      }, {});
+    }
+
+    function loadFileNames() {
+      try {
+        const raw = localStorage.getItem(FILES_KEY);
+        const parsed = raw ? JSON.parse(raw) : null;
+        if (Array.isArray(parsed) && parsed.every(name => typeof name === "string")) {
+          return parsed;
+        }
+      } catch (err) {}
+      return DEFAULT_FILES.slice();
+    }
+
+    function saveFileNames() {
+      localStorage.setItem(FILES_KEY, JSON.stringify(fileNames));
+    }
+
+    function isRootMp4(file) {
+      const name = file.name || "";
+      if (!/\.mp4$/i.test(name)) return false;
+      const relative = file.webkitRelativePath || name;
+      return relative.split("/").length <= 2;
+    }
+
+    function applyScannedFiles(names) {
+      const next = [...new Set(names.filter(name => /\.mp4$/i.test(name)))].sort();
+      const previous = new Set(fileNames);
+      const incoming = new Set(next);
+      const added = next.filter(name => !previous.has(name));
+      const removed = fileNames.filter(name => !incoming.has(name));
+
+      removed.forEach(name => { delete tags[name]; });
+      fileNames = next;
+      clips = fileNames.map(parseFile);
+      dateCounts = countDates(clips);
+      saveTags();
+      saveFileNames();
+      renderAll();
+
+      const status = document.getElementById("scanStatus");
+      status.classList.remove("hidden");
+      status.textContent = `Scan complete: ${next.length} clips, ${added.length} added, ${removed.length} removed. Existing tags were kept.`;
+    }
+
+    async function scanFolder() {
+      if (window.showDirectoryPicker) {
+        try {
+          const dir = await window.showDirectoryPicker();
+          const names = [];
+          for await (const [name, handle] of dir.entries()) {
+            if (handle.kind === "file" && /\.mp4$/i.test(name)) names.push(name);
+          }
+          applyScannedFiles(names);
+          return;
+        } catch (err) {
+          if (err && err.name === "AbortError") return;
+        }
+      }
+      document.getElementById("folderInput").click();
+    }
+
+    function displayDate(clip) {
+      if (dateCounts[clip.dateKey] > 1) {
+        return `${clip.dateText}, ${clip.timeText}`;
+      }
+      return clip.dateText;
+    }
+
+    function loadTags() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        Object.keys(parsed).forEach(name => {
+          if (!Array.isArray(parsed[name])) return;
+          const mapped = parsed[name].map(id => {
+            if (id === "alt") return "ultimate";
+            if (id === "operator") return "sniper";
+            if (id === "vandal" || id === "phantom") return "rifles";
+            return id;
+          });
+          parsed[name] = [...new Set(mapped)];
+        });
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+        return parsed;
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function saveTags() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tags));
+    }
+
+    function clipTags(name) {
+      return Array.isArray(tags[name]) ? tags[name] : [];
+    }
+
+    function isTagged(name) {
+      return clipTags(name).length > 0;
+    }
+
+    function setClipTag(name, categoryId, checked) {
+      const current = new Set(clipTags(name));
+      if (checked) current.add(categoryId);
+      else current.delete(categoryId);
+      if (current.size === 0) delete tags[name];
+      else tags[name] = CATEGORIES.map(c => c.id).filter(id => current.has(id));
+      saveTags();
+    }
+
+    function sortedClips() {
+      return clips.slice().sort((a, b) => a.name.localeCompare(b.name));
+    }
+
+    function categoryLabel(id) {
+      return (CATEGORIES.find(c => c.id === id) || { label: id }).label;
+    }
+
+    function renderProgress() {
+      const tagged = clips.filter(clip => isTagged(clip.name)).length;
+      document.getElementById("progressTagged").textContent = `Tagged: ${tagged} / ${clips.length}`;
+      document.getElementById("progressLeft").textContent = `Left to tag: ${clips.length - tagged}`;
+    }
+
+    function renderAssignTable() {
+      const body = document.getElementById("assignBody");
+      body.innerHTML = "";
+
+      sortedClips().forEach(clip => {
+        if (showUntaggedOnly && isTagged(clip.name)) return;
+
+        const row = document.createElement("tr");
+        if (isTagged(clip.name)) row.classList.add("tagged");
+
+        const dateCell = document.createElement("td");
+        dateCell.innerHTML = `<div class="date-label">${displayDate(clip)}</div>`;
+
+        const fileCell = document.createElement("td");
+        const link = document.createElement("a");
+        link.className = "play file-name";
+        link.href = encodeURI(clip.name);
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = clip.name;
+        fileCell.appendChild(link);
+
+        row.appendChild(dateCell);
+        row.appendChild(fileCell);
+
+        CATEGORIES.forEach(category => {
+          const cell = document.createElement("td");
+          cell.className = "cat";
+          cell.dataset.label = category.label;
+          const box = document.createElement("input");
+          box.type = "checkbox";
+          box.checked = clipTags(clip.name).includes(category.id);
+          box.setAttribute("aria-label", `${category.label} for ${clip.name}`);
+          box.addEventListener("change", () => {
+            setClipTag(clip.name, category.id, box.checked);
+            renderAll();
+          });
+          cell.appendChild(box);
+          row.appendChild(cell);
+        });
+
+        body.appendChild(row);
+      });
+    }
+
+    function countsByCategory() {
+      const counts = {};
+      CATEGORIES.forEach(category => { counts[category.id] = 0; });
+      clips.forEach(clip => {
+        clipTags(clip.name).forEach(id => {
+          if (counts[id] !== undefined) counts[id] += 1;
+        });
+      });
+      return counts;
+    }
+
+    function renderCountCards() {
+      const wrap = document.getElementById("countCards");
+      wrap.innerHTML = "";
+      const counts = countsByCategory();
+
+      CATEGORIES.forEach(category => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "count-card" + (selectedCategories.includes(category.id) ? " selected" : "");
+        card.innerHTML = `${category.label}<strong>${counts[category.id]}</strong>`;
+        card.addEventListener("click", () => {
+          if (selectedCategories.includes(category.id)) {
+            selectedCategories = selectedCategories.filter(id => id !== category.id);
+          } else {
+            selectedCategories = selectedCategories.concat(category.id);
+          }
+          renderFilter();
+          renderCountCards();
+        });
+        wrap.appendChild(card);
+      });
+    }
+
+    function matchingClips() {
+      if (selectedCategories.length === 0) return [];
+      return sortedClips().filter(clip => {
+        const current = clipTags(clip.name);
+        if (matchMode === "all") {
+          return selectedCategories.every(id => current.includes(id));
+        }
+        return selectedCategories.some(id => current.includes(id));
+      });
+    }
+
+    function renderFilter() {
+      const body = document.getElementById("filterBody");
+      const empty = document.getElementById("filterEmpty");
+      const summary = document.getElementById("filterSummary");
+      body.innerHTML = "";
+
+      if (selectedCategories.length === 0) {
+        summary.textContent = "Select a category to see matching clips.";
+        empty.classList.add("hidden");
+        return;
+      }
+
+      const matches = matchingClips();
+      const names = selectedCategories.map(categoryLabel).join(matchMode === "all" ? " + " : " or ");
+      summary.textContent = `${matches.length} clip${matches.length === 1 ? "" : "s"} in ${names}`;
+
+      if (matches.length === 0) {
+        empty.classList.remove("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      matches.forEach(clip => {
+        const row = document.createElement("tr");
+        const dateCell = document.createElement("td");
+        dateCell.innerHTML = `<div class="date-label">${displayDate(clip)}</div>`;
+
+        const fileCell = document.createElement("td");
+        const link = document.createElement("a");
+        link.className = "play file-name";
+        link.href = encodeURI(clip.name);
+        link.target = "_blank";
+        link.rel = "noopener";
+        link.textContent = clip.name;
+        fileCell.appendChild(link);
+
+        const tagCell = document.createElement("td");
+        const list = document.createElement("div");
+        list.className = "tag-list";
+        clipTags(clip.name).forEach(id => {
+          const tag = document.createElement("span");
+          tag.className = "tag";
+          tag.textContent = categoryLabel(id);
+          list.appendChild(tag);
+        });
+        tagCell.appendChild(list);
+
+        row.appendChild(dateCell);
+        row.appendChild(fileCell);
+        row.appendChild(tagCell);
+        body.appendChild(row);
+      });
+    }
+
+    function renderAll() {
+      renderProgress();
+      renderAssignTable();
+      renderCountCards();
+      renderFilter();
+    }
+
+    document.getElementById("filterAll").addEventListener("click", () => {
+      showUntaggedOnly = false;
+      document.getElementById("filterAll").classList.add("active");
+      document.getElementById("filterUntagged").classList.remove("active");
+      renderAssignTable();
+    });
+
+    document.getElementById("filterUntagged").addEventListener("click", () => {
+      showUntaggedOnly = true;
+      document.getElementById("filterUntagged").classList.add("active");
+      document.getElementById("filterAll").classList.remove("active");
+      renderAssignTable();
+    });
+
+    document.getElementById("matchAny").addEventListener("click", () => {
+      matchMode = "any";
+      document.getElementById("matchAny").classList.add("active");
+      document.getElementById("matchAll").classList.remove("active");
+      renderFilter();
+    });
+
+    document.getElementById("matchAll").addEventListener("click", () => {
+      matchMode = "all";
+      document.getElementById("matchAll").classList.add("active");
+      document.getElementById("matchAny").classList.remove("active");
+      renderFilter();
+    });
+
+    document.getElementById("clearFilter").addEventListener("click", () => {
+      selectedCategories = [];
+      renderCountCards();
+      renderFilter();
+    });
+
+    document.getElementById("scanBtn").addEventListener("click", () => {
+      scanFolder();
+    });
+
+    document.getElementById("folderInput").addEventListener("change", event => {
+      const names = [...event.target.files].filter(isRootMp4).map(file => file.name);
+      applyScannedFiles(names);
+      event.target.value = "";
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Remove every tag and start again?")) return;
+      tags = {};
+      saveTags();
+      selectedCategories = [];
+      renderAll();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
