@@ -190,7 +190,7 @@
     }
 
     .table-wrap {
-      overflow-x: auto;
+      overflow: visible;
     }
 
     table {
@@ -214,7 +214,9 @@
       letter-spacing: 0.08em;
       position: sticky;
       top: 0;
-      background: var(--panel);
+      z-index: 4;
+      background: #1b2733;
+      box-shadow: 0 1px 0 var(--line);
     }
 
     th.cat, td.cat {
@@ -318,6 +320,13 @@
       padding: 16px 0;
     }
 
+    .empty-state {
+      color: var(--muted);
+      padding: 28px 8px;
+      text-align: center;
+      font-size: 18px;
+    }
+
     .tag-list {
       display: flex;
       gap: 6px;
@@ -391,13 +400,12 @@
   <main>
     <section>
       <h2>1. Assign categories</h2>
-      <p>Date is always shown. Time is added only when two or more clips share the same date.</p>
+      <p>If a filename contains a date, the date is shown. Time is added only when two or more clips share the same date. Other video files show the filename only.</p>
       <div class="toolbar">
         <button type="button" id="filterAll" class="active">All clips</button>
         <button type="button" id="filterUntagged">Untagged only</button>
         <button type="button" id="resetBtn">Untag everything</button>
-        <button type="button" id="scanBtn" title="Pick this same folder to refresh the clip list. New videos are added with no tags. Deleted videos are removed. Tags stay on files that are still in the folder.">Scan folder</button>
-        <input type="file" id="folderInput" class="hidden" webkitdirectory multiple>
+        <button type="button" id="scanBtn" title="Refresh the clip list from the folder that contains this HTML file. New videos are added with no tags. Deleted videos are removed. Tags stay on files that are still in the folder.">Scan folder</button>
       </div>
       <div class="pill hidden" id="scanStatus"></div>
       <div class="table-wrap">
@@ -410,6 +418,7 @@
             <th class="cat">Clutch</th>
             <th class="cat">Ultimate</th>
             <th class="cat">Sidearm</th>
+            <th class="cat">SMG</th>
             <th class="cat">Shotgun</th>
             <th class="cat">Rifles</th>
             <th class="cat">Sniper</th>
@@ -418,6 +427,7 @@
         <tbody id="assignBody"></tbody>
       </table>
       </div>
+      <div class="empty-state hidden" id="assignEmpty">Currently there are no video files in this folder.</div>
     </section>
 
     <section>
@@ -457,77 +467,50 @@
       { id: "clutch", label: "Clutch" },
       { id: "ultimate", label: "Ultimate" },
       { id: "sidearm", label: "Sidearm" },
+      { id: "smg", label: "SMG" },
       { id: "shotgun", label: "Shotgun" },
       { id: "rifles", label: "Rifles" },
       { id: "sniper", label: "Sniper" }
     ];
 
-    const DEFAULT_FILES = [
-      "2026-01-09 20-50-04.mp4",
-      "2026-01-29 20-27-24.mp4",
-      "2026-01-29 20-30-07.mp4",
-      "2026-02-12 09-17-05.mp4",
-      "2026-02-27 01-48-09.mp4",
-      "2026-03-12 16-08-51.mp4",
-      "2026-03-12 23-45-53.mp4",
-      "2026-03-30 23-19-13.mp4",
-      "2026-03-30 23-20-04.mp4",
-      "2026-04-03 02-13-09.mp4",
-      "2026-04-24 21-54-27.mp4",
-      "2026-04-25 16-00-55.mp4",
-      "2026-05-13 22-02-00.mp4",
-      "2026-05-25 19-17-27.mp4",
-      "2026-06-28 08-45-31.mp4",
-      "2026-07-13 23-40-52.mp4",
-      "2026-07-17 05-45-34.mp4",
-      "2026-08-12 22-15-20.mp4",
-      "2026-09-27 15-27-19.mp4",
-      "2026-09-29 16-30-24.mp4",
-      "2026-10-01 02-33-22.mp4",
-      "2026-10-01 02-35-00.mp4",
-      "2026-10-02 15-18-22.mp4",
-      "2026-10-16 17-30-10.mp4",
-      "2026-10-16 21-12-28.mp4",
-      "2026-10-23 09-53-00.mp4",
-      "2026-10-24 16-30-27.mp4",
-      "2026-10-30 04-19-30.mp4",
-      "2026-11-01 00-51-42.mp4",
-      "2026-11-03 01-19-26-00.00.10.877-00.01.05.691.mp4",
-      "2026-11-05 04-00-29_1.mp4",
-      "2026-11-06 21-27-57.mp4",
-      "2026-11-21 10-42-09.mp4",
-      "2026-11-25 05-50-13.mp4",
-      "2026-11-30 20-56-12.mp4",
-      "2026-12-02 14-28-26.mp4",
-      "2026-12-06 19-51-53.mp4",
-      "2026-12-06 19-55-59.mp4",
-      "2026-12-14 19-32-19.mp4",
-      "2026-12-18 00-06-39.mp4",
-      "2026-12-23 03-50-26.mp4"
-    ];
-
+    const VIDEO_EXT = /\.(mp4|webm|mkv|mov|avi|m4v|wmv|flv|mpeg|mpg)$/i;
     const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
     let tags = loadTags();
     let fileNames = loadFileNames();
+    let folderLoaded = fileNames.length > 0;
     let showUntaggedOnly = false;
     let selectedCategories = [];
     let matchMode = "any";
 
     function parseFile(name) {
-      const match = name.match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2})-(\d{2})-(\d{2})/);
+      const match = name.match(/(\d{4})-(\d{2})-(\d{2})(?:[ T_-](\d{2})[-:](\d{2})[-:](\d{2}))?/);
       if (!match) {
-        return { name, dateKey: name, timeKey: "", sortKey: name, dateText: name, timeText: "" };
+        return { name, hasDate: false, dateKey: "", timeKey: "", dateText: name, timeText: "" };
       }
       const [, year, month, day, hour, minute, second] = match;
+      const monthNum = Number(month);
+      const dayNum = Number(day);
+      if (monthNum < 1 || monthNum > 12 || dayNum < 1 || dayNum > 31) {
+        return { name, hasDate: false, dateKey: "", timeKey: "", dateText: name, timeText: "" };
+      }
+      const timeKey = hour ? `${hour}:${minute}:${second}` : "";
+      const timeText = hour ? formatTime12(hour, minute, second) : "";
       return {
         name,
+        hasDate: true,
         dateKey: `${year}-${month}-${day}`,
-        timeKey: `${hour}:${minute}:${second}`,
-        sortKey: `${year}-${month}-${day} ${hour}:${minute}:${second} ${name}`,
-        dateText: `${Number(day)} ${MONTHS[Number(month) - 1]} ${year}`,
-        timeText: `${hour}:${minute}:${second}`
+        timeKey,
+        dateText: `${dayNum} ${MONTHS[monthNum - 1]} ${year}`,
+        timeText
       };
+    }
+
+    function formatTime12(hour, minute, second) {
+      const hourNum = Number(hour);
+      const suffix = hourNum >= 12 ? "PM" : "AM";
+      const hour12 = hourNum % 12 === 0 ? 12 : hourNum % 12;
+      return `${hour12}:${minute}:${second} ${suffix}`;
     }
 
     let clips = fileNames.map(parseFile);
@@ -535,6 +518,7 @@
 
     function countDates(list) {
       return list.reduce((map, clip) => {
+        if (!clip.hasDate) return map;
         map[clip.dateKey] = (map[clip.dateKey] || 0) + 1;
         return map;
       }, {});
@@ -548,22 +532,51 @@
           return parsed;
         }
       } catch (err) {}
-      return DEFAULT_FILES.slice();
+      return [];
     }
 
     function saveFileNames() {
       localStorage.setItem(FILES_KEY, JSON.stringify(fileNames));
     }
 
-    function isRootMp4(file) {
-      const name = file.name || "";
-      if (!/\.mp4$/i.test(name)) return false;
-      const relative = file.webkitRelativePath || name;
-      return relative.split("/").length <= 2;
+    function isVideoName(name) {
+      return VIDEO_EXT.test(name || "");
     }
 
-    function applyScannedFiles(names) {
-      const next = [...new Set(names.filter(name => /\.mp4$/i.test(name)))].sort();
+    function namesFromListing(html) {
+      const doc = new DOMParser().parseFromString(html, "text/html");
+      return [...doc.querySelectorAll("a")]
+        .map(link => decodeURIComponent((link.getAttribute("href") || "").split("?")[0]))
+        .map(href => href.replace(/^\.\//, ""))
+        .filter(href => href && !href.endsWith("/") && !href.includes("/") && isVideoName(href));
+    }
+
+    const LOCAL_SERVER = "http://127.0.0.1:18765/";
+
+    async function fetchListing(url) {
+      try {
+        const response = await fetch(url, { cache: "no-store" });
+        if (!response.ok) return null;
+        const html = await response.text();
+        if (!/<a\s/i.test(html)) return null;
+        return namesFromListing(html);
+      } catch (err) {
+        return null;
+      }
+    }
+
+    async function readDirectoryListing() {
+      const pageFolder = await fetchListing(new URL(".", window.location.href).href);
+      if (pageFolder !== null) return pageFolder;
+      if (window.location.protocol === "file:") {
+        return fetchListing(LOCAL_SERVER);
+      }
+      return null;
+    }
+
+    function applyScannedFiles(names, options) {
+      const silent = options && options.silent;
+      const next = [...new Set(names.filter(isVideoName))].sort();
       const previous = new Set(fileNames);
       const incoming = new Set(next);
       const added = next.filter(name => !previous.has(name));
@@ -573,34 +586,45 @@
       fileNames = next;
       clips = fileNames.map(parseFile);
       dateCounts = countDates(clips);
+      folderLoaded = true;
       saveTags();
       saveFileNames();
       renderAll();
 
       const status = document.getElementById("scanStatus");
-      status.classList.remove("hidden");
-      status.textContent = `Scan complete: ${next.length} clips, ${added.length} added, ${removed.length} removed. Existing tags were kept.`;
+      if (!silent) {
+        if (next.length) {
+          status.classList.remove("hidden");
+          status.textContent = `Scan complete: ${next.length} clips, ${added.length} added, ${removed.length} removed. Existing tags were kept.`;
+        } else {
+          status.classList.add("hidden");
+        }
+      }
     }
 
     async function scanFolder() {
-      if (window.showDirectoryPicker) {
-        try {
-          const dir = await window.showDirectoryPicker();
-          const names = [];
-          for await (const [name, handle] of dir.entries()) {
-            if (handle.kind === "file" && /\.mp4$/i.test(name)) names.push(name);
-          }
-          applyScannedFiles(names);
-          return;
-        } catch (err) {
-          if (err && err.name === "AbortError") return;
-        }
+      const listed = await readDirectoryListing();
+      if (listed !== null) {
+        applyScannedFiles(listed);
+        return;
       }
-      document.getElementById("folderInput").click();
+      const status = document.getElementById("scanStatus");
+      status.classList.remove("hidden");
+      status.textContent = "Could not read the folder that contains this HTML file.";
+    }
+
+    async function loadFolderVideos() {
+      const listed = await readDirectoryListing();
+      if (listed !== null) {
+        applyScannedFiles(listed, { silent: true });
+        return;
+      }
+      renderAll();
     }
 
     function displayDate(clip) {
-      if (dateCounts[clip.dateKey] > 1) {
+      if (!clip.hasDate) return clip.name;
+      if (clip.timeText && dateCounts[clip.dateKey] > 1) {
         return `${clip.dateText}, ${clip.timeText}`;
       }
       return clip.dateText;
@@ -616,6 +640,7 @@
             if (id === "alt") return "ultimate";
             if (id === "operator") return "sniper";
             if (id === "vandal" || id === "phantom") return "rifles";
+            if (id === "smgs") return "smg";
             return id;
           });
           parsed[name] = [...new Set(mapped)];
@@ -664,7 +689,21 @@
 
     function renderAssignTable() {
       const body = document.getElementById("assignBody");
+      const empty = document.getElementById("assignEmpty");
+      const tableWrap = document.querySelector(".table-wrap");
       body.innerHTML = "";
+
+      if (clips.length === 0) {
+        empty.classList.remove("hidden");
+        empty.textContent = folderLoaded
+          ? "Currently there are no video files in this folder."
+          : "Click Scan folder to read the videos in this folder.";
+        tableWrap.classList.add("hidden");
+        return;
+      }
+
+      empty.classList.add("hidden");
+      tableWrap.classList.remove("hidden");
 
       sortedClips().forEach(clip => {
         if (showUntaggedOnly && isTagged(clip.name)) return;
@@ -851,12 +890,6 @@
       scanFolder();
     });
 
-    document.getElementById("folderInput").addEventListener("change", event => {
-      const names = [...event.target.files].filter(isRootMp4).map(file => file.name);
-      applyScannedFiles(names);
-      event.target.value = "";
-    });
-
     document.getElementById("resetBtn").addEventListener("click", () => {
       if (!confirm("Remove every tag and start again?")) return;
       tags = {};
@@ -865,7 +898,7 @@
       renderAll();
     });
 
-    renderAll();
+    loadFolderVideos();
   </script>
 </body>
 </html>
